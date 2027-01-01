@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Margin app prototype</title>
+<meta name="claude:search" content="Clickable prototype of Margin, a daily health planner that fits workouts, meals, coffee and sleep around a work calendar. Shows a report linking meeting load to sleep, steps and bedtime, then a two-lane day plan that recalculates when meetings are added, moved or cancelled. Orange, black and white, with sample data. Also: calendar-aware wellness app mock-up, schedule planner demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--hot:#ff5f38;--on:#1b1210;
+--bg:light-dark(#fff,#171110);--ink:light-dark(#1b1210,#fbefea);--mute:light-dark(#6b5d58,#b9a69f);
+--line:light-dark(#eadfda,#3a2d29);--work:light-dark(#1b1210,#f3e6e0);--onwork:light-dark(#fff,#1b1210);
+--soft:light-dark(#fff0ea,#2a1c18);--sky:light-dark(#cfe4ff,#27415f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance;max-width:19ch}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h3{font-size:18px;line-height:1.3;font-weight:700}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.hot{background:var(--hot);color:var(--on)}
+header .in{display:flex;align-items:center;gap:6px;padding-block:12px}
+header b{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-right:auto}
+header button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:22px;font-weight:700}
+header [aria-pressed=true]{background:var(--on);color:#fff}
+.top{display:grid;gap:22px;padding-block:22px 34px}
+.top p{max-width:60ch}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--on)}
+.tabs button{border:0;background:none;text-align:left;padding:12px 10px 12px 0;min-height:76px;border-top:6px solid transparent;margin-top:-2px;opacity:.82}
+.tabs strong{display:block;font-size:clamp(20px,3.6vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.tabs span{font-size:14px;font-weight:500}.tabs [aria-pressed=true]{border-color:var(--on);opacity:1}
+#chart{display:block;width:100%;height:300px}
+#chart text{font:500 13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--on)}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:500}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--on);background:none;font-size:22px;line-height:1}
+.step output{font-size:22px;font-weight:800;min-width:1.6em;text-align:center}
+.next{display:grid;gap:22px;padding-block:44px 56px}
+.cmp{display:grid;gap:16px}.cmp div>span{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.rib{position:relative;height:56px;background:var(--soft);border-radius:6px;overflow:hidden}
+.rib i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--work)}.rib .b{background:var(--hot)}.rib .z{background:var(--sky)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.go{justify-self:start;border:0;background:var(--hot);color:var(--on);font-weight:700;min-height:50px;padding:0 24px;border-radius:25px}
+.note{color:var(--mute);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:20px 26px}
+.week button{text-align:left;border:0;border-radius:10px;background:var(--soft);padding:10px;min-height:88px}
+.week [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.week strong{display:block;font-size:17px;line-height:1.2}.week span{font-size:13px;display:block}
+.week .rib{height:14px;margin-top:8px;background:light-dark(#f7d9cd,#4a332c)}.week [aria-pressed=true] .rib{background:#85716a}
+.week [aria-pressed=true] .rib i:not(.b):not(.z){background:var(--bg)}
+.plan{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;padding-bottom:60px}
+.side{display:grid;gap:30px;order:2}.side section{display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.bar button{min-height:44px;padding:8px 15px;border-radius:22px;border:2px solid var(--ink);background:none;font-weight:500;font-size:15px;line-height:1.2;text-align:left}
+.chips [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:700}
+.bar{display:flex;gap:8px}.bar button:disabled{opacity:.4;cursor:default}
+#diff{background:var(--hot);color:var(--on);border-radius:12px;padding:18px 20px}
+#diff ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}#diff li{font-weight:500;line-height:1.35}
+.lanes{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.15fr);font-weight:700;gap:0 6px;padding-bottom:8px}
+#day{position:relative}
+#day .h{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:13px;line-height:1;padding-top:3px;color:var(--mute)}
+#day button,#day .blk{position:absolute;border:0;border-radius:6px;padding:2px 8px;font-size:14px;line-height:1.2;text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
+#day .blk{transition:top .5s cubic-bezier(.3,1.2,.4,1),height .4s}
+#day button{background:var(--work);color:var(--onwork)}#day button:hover{opacity:.82}
+#day .blk{background:var(--hot);color:var(--on)}#day .z{background:var(--sky);color:var(--ink)}
+#day .moved{box-shadow:inset 0 0 0 3px var(--on)}:root[data-theme=dark] #day .moved{box-shadow:inset 0 0 0 3px #fff}
+#day b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#day small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#day .past{opacity:.45}#day .now{position:absolute;left:0;right:0;border-top:2px solid var(--ink);pointer-events:none}
+#day .now span{position:absolute;left:0;top:-11px;background:var(--ink);color:var(--bg);font-size:13px;line-height:20px;padding:0 5px;border-radius:4px;font-weight:700}
+.why{margin:0;padding:0;list-style:none}.why li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);line-height:1.35}
+.why li>span:first-child{font-weight:700;white-space:nowrap}.why p{color:var(--mute);font-size:15px}
+form,.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select{width:100%;min-height:46px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+form .wide{grid-column:1/-1}form .go{border-radius:8px;justify-self:stretch;min-height:46px;align-self:end}
+#err{grid-column:1/-1;font-weight:700}
+footer{border-top:1px solid var(--line);padding-block:20px 40px}
+@media(min-width:900px){.top.in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:56px;align-items:end}.top .viz{grid-column:2;grid-row:1/4}.top .tabs{grid-column:1}#chart{height:400px}}
+@media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}.side{display:contents}.side>*{order:3}.side .first{order:1}.day{order:2}.week{gap:5px}.week button{padding:8px 6px}.week .fc{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hot"><div class="in"><b>Margin</b><button id="v-report">Report</button><button id="v-plan">Plan</button></div></header>
+
+<main id="report">
+  <div class="hot"><div class="in top">
+    <h1 id="head"></h1>
+    <p id="sub"></p>
+    <div class="tabs" id="tabs"></div>
+    <div class="viz"><svg id="chart" role="img" aria-labelledby="head"></svg>
+      <div class="step"><span>A heavy day means</span><button id="less" aria-label="Fewer meetings">−</button><output id="th"></output><button id="more" aria-label="More meetings">+</button><span>or more meetings</span></div></div>
+  </div></div>
+  <div class="in next">
+    <div><h2 id="nh"></h2><p id="np" style="max-width:62ch;margin-top:10px"></p></div>
+    <div class="cmp"><div><span>Your calendar on its own</span><div class="rib" id="r1"></div></div>
+      <div><span>The same day with Margin</span><div class="rib" id="r2"></div></div>
+      <div class="ends"><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></div></div>
+    <button class="go" id="open"></button>
+  </div>
+</main>
+
+<main id="plan" hidden><div class="in">
+  <div class="week" id="week"></div>
+  <div class="plan">
+    <div class="side">
+      <section class="first"><h2 id="ph"></h2><p id="pp"></p><div class="chips" id="chips"></div>
+        <div id="diff" aria-live="polite"></div>
+        <div class="bar"><button id="undo">Undo</button><button id="reset">Start over</button></div></section>
+      <section><h3>Add a meeting of your own</h3>
+        <form id="add"><label class="wide">What is it?<input id="a-t" maxlength="40" placeholder="Investor call"></label>
+          <label>Starts<input id="a-s" type="time" value="16:30" required></label>
+          <label>Lasts<select id="a-l"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
+          <button class="go wide">Add and replan</button><p id="err" role="alert" hidden></p></form></section>
+      <section><h3>The plan, and why</h3><ul class="why" id="why"></ul></section>
+      <section><h3>Your preferences</h3><div class="set" id="set"></div></section>
+    </div>
+    <div class="day"><div class="lanes"><span></span><span>Work</span><span>You</span></div><div id="day"></div>
+      <p class="note" style="margin-top:12px">Tap a meeting to remove it.</p></div>
+  </div>
+</div></main>
+
+<footer><p class="in note">Prototype. The person, calendar and health history are invented sample data. The planning is live: every change recalculates the day. Margin gives general wellbeing suggestions, not medical advice.</p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const H=(h,m=0)=>h*60+m;
+const tm=t=>{t=Math.round(t)%1440;const h=Math.floor(t/60),m=t%60;return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?h+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':''):m+' min'};
+
+/* ---- sample history: 64 workdays ---- */
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},nz=a=>(rnd()+rnd()+rnd()-1.5)/1.5*a;
+const counts=[1,2,2,3,3,3,4,4,4,5,5,6,6,7,7,8];
+const hist=Array.from({length:64},(_,i)=>{const n=counts[i%16];return{n,j:rnd()-.5,sleep:462-12*n+nz(50),steps:10300-820*n+nz(2300),bed:H(22,15)+10*n+nz(45)}});
+const avg=(a,k)=>a.reduce((s,d)=>s+d[k],0)/a.length;
+const mx=avg(hist,'n'),my=avg(hist,'sleep');
+const slope=hist.reduce((s,d)=>s+(d.n-mx)*(d.sleep-my),0)/hist.reduce((s,d)=>s+(d.n-mx)**2,0);
+const guess=n=>my+slope*(n-mx);
+const M={
+ sleep:{name:'Sleep',lo:300,hi:510,ticks:[330,390,450],f:dur,tab:d=>Math.abs(d)+' min '+(d<0?'less':'more'),say:(t,d)=>`On days with ${t}+ meetings, you sleep ${Math.abs(d)} minutes ${d<0?'less':'more'}`,r:1},
+ steps:{name:'Walking',lo:1500,hi:12000,ticks:[3000,6000,9000],f:v=>Math.round(v).toLocaleString('en-US'),tab:d=>Math.abs(d).toLocaleString('en-US')+(d<0?' fewer':' more'),say:(t,d)=>`On days with ${t}+ meetings, you walk ${Math.abs(d).toLocaleString('en-US')} ${d<0?'fewer':'more'} steps`,r:100},
+ bed:{name:'Bedtime',lo:H(21,15),hi:H(24,45),ticks:[H(22),H(23),H(24)],f:tm,tab:d=>Math.abs(d)+' min '+(d>0?'later':'earlier'),say:(t,d)=>`On days with ${t}+ meetings, you go to bed ${Math.abs(d)} minutes ${d>0?'later':'earlier'}`,r:1}};
+const gap=(k,t)=>{const r=M[k].r;return Math.round((avg(hist.filter(d=>d.n>=t),k)-avg(hist.filter(d=>d.n<t),k))/r)*r};
+
+/* ---- sample week ---- */
+const m=(s,e,t,w)=>({s,e,t,w});
+const DAYS=[
+ {k:'Tue',n:'Tuesday',now:H(11,20),m:[m(H(9),H(9,30),'Stand-up'),m(H(10),H(11),'Pipeline review'),m(H(11),H(12),'Budget'),m(H(13,30),H(14,30),'Hiring panel'),m(H(14,30),H(15,30),'One-to-one',1),m(H(16),H(16,30),'Vendor call',1)]},
+ {k:'Wed',n:'Wednesday',m:[m(H(9),H(9,30),'Stand-up'),m(H(10,30),H(11,30),'Customer interview'),m(H(15),H(16),'Sprint planning')]},
+ {k:'Thu',n:'Thursday',m:[m(H(8,30),H(9),'Europe sync'),m(H(9),H(10),'Leadership'),m(H(10),H(12),'Quarterly review'),m(H(12),H(13),'Launch check'),m(H(13),H(14),'Legal'),m(H(14,30),H(15,30),'Interview'),m(H(15,30),H(16,30),'One-to-one',1),m(H(17,30),H(19,30),'Board prep')]},
+ {k:'Fri',n:'Friday',m:[m(H(9),H(9,30),'Stand-up'),m(H(10),H(11),'Demo'),m(H(13),H(13,30),'Retro')]},
+ {k:'Mon',n:'Monday',m:[m(H(9),H(9,30),'Stand-up'),m(H(11),H(12),'Roadmap'),m(H(14),H(15),'Design review'),m(H(15),H(16),'Forecast')]}];
+DAYS.forEach(d=>d.m.forEach((x,i)=>x.id=d.k+i));
+const EV=[
+ {id:'client',t:'Client call lands, 5 to 7 pm',add:m(H(17),H(19),'Client call')},
+ {id:'lunch',t:'Board prep over lunch',add:m(H(12),H(13,30),'Board prep')},
+ {id:'late',t:'Singapore call at 9 pm',add:m(H(21),H(21,45),'Singapore call')},
+ {id:'bad',t:'I slept 5h 10m'},
+ {id:'cancel',t:'Hiring panel cancelled',rm:'Tue3'}];
+
+/* ---- state ---- */
+const fresh=()=>({view:'report',day:'Tue',metric:'sleep',th:5,on:[],extra:{},rm:[],set:{bed:H(22,45),len:45,pref:H(17,45),caf:9}});
+let S=fresh(),past=[];
+const KEY='margin-proto-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot(()=>S)};
+const act=f=>{past.push(JSON.stringify(S));f();draw()};
+
+/* ---- planning engine ---- */
+const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+function meetings(d){const on=d.k==='Tue'?EV.filter(e=>S.on.includes(e.id)):[];
+ const rm=[...S.rm,...on.map(e=>e.rm)];
+ return [...d.m,...on.filter(e=>e.add).map(e=>({...e.add,id:'ev-'+e.id})),...(S.extra[d.k]||[])].filter(x=>!rm.includes(x.id)).sort((a,b)=>a.s-b.s)}
+function plan(ms,set,bad,now=0){
+ const last=Math.max(0,...ms.map(x=>x.e)), want=set.bed-(bad?30:0), bed=Math.max(want,last+45), wind=Math.max(bed-45,last+5);
+ const busy=ms.map(x=>[x.s,x.e]).concat([[wind,1500]]);
+ const from=Math.max(now+5,H(6,40));
+ const spot=(occ,lens,lo,hi,pref,pen)=>{let best=null;for(const l of lens)for(let s=Math.ceil(Math.max(lo,from)/5)*5;s+l<=hi;s+=5)
+   if(occ.every(([a,b])=>s>=b+5||s+l+5<=a)){const c=Math.abs(s-pref)+(lens[0]-l)*pen;if(!best||c<best.c)best={s,e:s+l,c}}return best};
+ const len=bad?Math.min(25,set.len):set.len, lens=[...new Set([len,30,20,15].filter(x=>x<=len))];
+ const job={lunch:o=>spot(o,[30,20],H(11,30),H(16),H(12,30),2),
+  move:o=>spot(o,lens,H(6,40),Math.min(H(19,45),bed-150),set.pref,2.5),
+  dinner:o=>spot(o,[40,25],H(17,30),wind,H(19,15),2)};
+ let win=null;
+ for(const p of perms(Object.keys(job))){const o=[...busy],r={};let c=0;
+  for(const k of p){const x=job[k](o);if(x){r[k]=x;c+=x.c;o.push([x.s,x.e])}else c+=500}
+  if(r.move&&['lunch','dinner'].some(k=>r[k]&&r.move.s>=r[k].e&&r.move.s-r[k].e<60))c+=60;
+  if(!win||c<win.c)win={c,r,o}}
+ const {r,o}=win,out=[];
+ if(!ms.some(x=>x.s<H(7,40)&&x.e>H(7,10))&&!o.some(([a,b])=>a<H(7,35)&&b>H(7,10)))out.push({id:'bfast',s:H(7,10),e:H(7,35),t:'Breakfast',y:'Before the first meeting, so the morning is not run on coffee.'});
+ if(r.lunch)out.push({id:'lunch',...r.lunch,t:'Lunch',y:r.lunch.s>=H(14,30)?'Late, but it is the only gap. Have a snack before then.':r.lunch.e-r.lunch.s<30?'A short gap, but better than skipping it.':'The best gap in the middle of your day.'});
+ if(r.move){const l=r.move.e-r.move.s,d=Math.abs(r.move.s-set.pref);
+  out.push({id:'move',...r.move,t:bad?'Easy walk or stretch':l>=40?'Workout':l>=25?'Short strength session':'Quick bodyweight circuit',
+   y:bad?'You slept badly, so today is light on purpose.':d<=15?'Your usual time is free.':l<set.len?`Your usual time is gone. ${l} minutes here beats nothing.`:'Your usual time is gone. This is the closest gap that fits it all.'})}
+ if(r.dinner)out.push({id:'dinner',...r.dinner,t:'Dinner',y:r.dinner.e>wind-60?'Later than ideal, so keep it light.':'Leaves time to digest before bed.'});
+ const cut=bed-set.caf*60,cf=spot(o,[15],cut-150,cut,cut-15,1);
+ if(cf){o.push([cf.s,cf.e]);out.push({id:'coffee',...cf,t:'Last coffee',y:`After ${tm(cut)}, caffeine is more likely to cut into your sleep.`});}
+ const runs=[];for(const x of ms){const q=runs.at(-1);if(q&&x.s-q.e<10){q.e=Math.max(q.e,x.e);q.m.push(x)}else runs.push({s:x.s,e:x.e,m:[x]})}
+ const walk=[];let w=0;
+ for(const q of runs)if(q.e-q.s>=120&&q.e>now){const x=spot(o,[15],q.e+5,q.e+60,q.e+5,1);
+  if(x){o.push([x.s,x.e]);out.push({id:'walk'+w++,...x,t:'Walk outside',y:`You will have been in meetings for ${dur(q.e-q.s)} straight.`})}
+  const c=q.m.find(z=>z.w&&z.s>now);if(c)walk.push(c.id)}
+ out.push({id:'wind',s:wind,e:bed,t:'Wind down',z:1,y:bed>want?`Your last call ends at ${tm(last)}, so bedtime slips to ${tm(bed)}.`:bad?`Bed at ${tm(bed)}, half an hour early, to catch up.`:`Screens away, bed at ${tm(bed)}.`});
+ return{items:out.sort((a,b)=>a.s-b.s),walk,bed}}
+const planFor=d=>plan(meetings(d),S.set,d.k==='Tue'&&S.on.includes('bad'),d.now);
+const baseFor=d=>plan(d.m,S.set,false,d.now);
+const NAME={lunch:'Lunch',move:'Your workout',dinner:'Dinner',coffee:'Last coffee',wind:'Wind-down',bfast:'Breakfast'};
+function changes(a,b){const L=[],ids=new Set();const g=(p,i)=>p.items.find(x=>x.id===i);
+ for(const i of ['move','lunch','dinner','coffee','wind']){const x=g(a,i),y=g(b,i);if(!x&&!y)continue;
+  if(!y){L.push({move:'There is no room for a workout today. Margin would hold a slot for it tomorrow.',lunch:'There is no gap left for lunch. Eat something before the meetings start.',dinner:'There is no gap left for dinner. Eat early if you can.',coffee:'There is no quiet gap for a last coffee, so skip it or have it with a meeting.'}[i]||`${NAME[i]} drops out.`);continue}
+  if(!x){L.push(`${NAME[i]} now fits at ${tm(y.s)}.`);ids.add(i);continue}
+  const lx=x.e-x.s,ly=y.e-y.s;if(x.s===y.s&&lx===ly)continue;ids.add(i);
+  L.push(x.s===y.s?`${NAME[i]} goes from ${lx} to ${ly} minutes.`:`${NAME[i]} moves from ${tm(x.s)} to ${tm(y.s)}${ly<lx?`, cut from ${lx} to ${ly} minutes`:ly>lx?`, now ${ly} minutes`:''}.`)}
+ const n=p=>p.items.filter(x=>x.id.startsWith('walk')).length;
+ if(n(b)>n(a))L.push('A walk is added after your longest run of meetings.');
+ if(n(b)<n(a))L.push('A walking break drops out.');
+ return{L,ids}}
+
+/* ---- drawing ---- */
+const R0=H(6),R1=H(24),rib=(ms,it)=>[...ms.map(x=>[x,'']),...it.map(x=>[x,x.z?'z':'b'])].map(([x,c])=>`<i class="${c}" style="left:${(x.s-R0)/(R1-R0)*100}%;width:${(Math.min(x.e,R1)-x.s)/(R1-R0)*100}%"></i>`).join('');
+function chart(){const k=S.metric,o=M[k],v=$('chart'),W=v.clientWidth,Ht=v.clientHeight;if(!W)return;v.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
+ const L=62,B=Ht-40,T=10,cw=(W-L)/8,x=n=>L+(n-.5)*cw,y=q=>B-(Math.max(o.lo,Math.min(o.hi,q))-o.lo)/(o.hi-o.lo)*(B-T),c='#1b1210';let s='';
+ const hx=L+(S.th-1)*cw;s+=`<rect x="${hx}" y="0" width="${W-hx}" height="${B}" fill="#ff8a69"/>`;
+ for(const t of o.ticks)s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${c}" stroke-opacity=".25"/><text x="0" y="${y(t)+4}">${o.f(t)}</text>`;
+ for(const d of hist){const h=d.n>=S.th;s+=`<circle cx="${x(d.n)+d.j*cw*.55}" cy="${y(d[k])}" r="${W<500?4.5:6}" fill="${h?c:'#fff'}"><title>${d.n} meetings, ${o.f(d[k])}</title></circle>`}
+ for(const [a,b,g] of [[1,S.th-1,hist.filter(d=>d.n<S.th)],[S.th,8,hist.filter(d=>d.n>=S.th)]]){const q=avg(g,k);s+=`<line x1="${L+(a-1)*cw}" x2="${L+b*cw}" y1="${y(q)}" y2="${y(q)}" stroke="${c}" stroke-width="4"/>`}
+ for(let n=1;n<9;n++)s+=`<text x="${x(n)}" y="${B+17}" text-anchor="middle">${n}</text>`;
+ s+=`<text x="${L}" y="${B+35}">Meetings that day. Thick lines are averages.</text>`;v.innerHTML=s}
+function report(){const d=gap(S.metric,S.th);
+ $('head').textContent=M[S.metric].say(S.th,d)+'.';
+ $('sub').textContent=`Found in ${hist.length} workdays of calendar and phone history you already had. It is a pattern, not proof that the meetings are the cause.`;
+ $('tabs').innerHTML=Object.entries(M).map(([k,o])=>`<button data-k="${k}" aria-pressed="${k===S.metric}"><span>${o.name}</span><strong>${o.tab(gap(k,S.th))}</strong></button>`).join('');
+ $('th').textContent=S.th;$('less').disabled=S.th<=3;$('more').disabled=S.th>=7;chart();
+ const t=DAYS[2],ms=meetings(t),p=planFor(t),hrs=ms.reduce((a,x)=>a+x.e-x.s,0)/60;
+ $('nh').textContent='Thursday looks like trouble. Here is the fix.';
+ const g=i=>p.items.find(x=>x.id===i),mv=g('move'),lu=g('lunch');
+ $('np').textContent=`${ms.length} meetings, ${hrs.toFixed(1).replace('.0','')} hours. Your history points to about ${dur(guess(ms.length))} of sleep. `+(mv?`Margin found ${mv.e-mv.s} minutes to work out at ${tm(mv.s)}`:'There is no room for a workout')+(lu?` and ${lu.e-lu.s} minutes for lunch at ${tm(lu.s)}.`:', and no gap for lunch.');
+ $('r1').innerHTML=rib(ms,[]);$('r2').innerHTML=rib(ms,p.items);$('open').textContent="Open Thursday's plan"}
+const P0=H(6,30),PX=1.06;
+function planView(){const d=DAYS.find(x=>x.k===S.day),ms=meetings(d),p=planFor(d),c=changes(baseFor(d),p),now=d.now||0;
+ $('week').innerHTML=DAYS.map(x=>{const q=meetings(x);return`<button data-d="${x.k}" aria-pressed="${x.k===S.day}"><strong>${x.k}</strong><span>${q.length} meeting${q.length===1?'':'s'}</span><span class="fc">about ${dur(guess(q.length))} sleep</span><div class="rib">${rib(q,planFor(x).items)}</div></button>`}).join('');
+ $('ph').textContent=now?`It's ${tm(now)} on ${d.n}`:`${d.n}'s plan`;
+ $('pp').textContent=now?'Drop a surprise into the day and watch the You column rearrange.':'Add or remove meetings and the plan adjusts around them.';
+ $('chips').hidden=!now;$('chips').innerHTML=EV.map(e=>`<button data-e="${e.id}" aria-pressed="${S.on.includes(e.id)}">${e.t}</button>`).join('');
+ const same=JSON.stringify(ms.map(x=>x.id))===JSON.stringify(d.m.map(x=>x.id))&&!(now&&S.on.includes('bad'));
+ const wk=ms.filter(x=>p.walk.includes(x.id));
+ const li=[...c.L];if(wk.length)li.push(`Walk during your ${wk.map(x=>esc(x.t.toLowerCase())).join(' and your ')}, to break up a long run of meetings.`);
+ $('diff').innerHTML=`<h3>${same?'Nothing has changed yet':c.L.length?'Margin replanned your day':'Your plan still holds'}</h3>`+(li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:'');
+ $('undo').disabled=!past.length;
+ const box=$('day'),end=Math.max(H(23,15),p.bed+15);box.style.height=(end-P0)*PX+'px';
+ box.querySelectorAll('.h,.now,button').forEach(e=>e.remove());let s='';
+ for(let h=7;h*60<end;h++)s+=now&&Math.abs(h*60+8-now)<20?'':`<div class="h" style="top:${(h*60-P0)*PX}px">${tm(h*60)}</div>`;
+ const col=[];ms.forEach(x=>{const hit=ms.some(y=>y!==x&&y.s<x.e&&y.e>x.s);x.c=hit?(col.some(y=>y.c!==2&&y.s<x.e&&y.e>x.s)?2:1):0;col.push(x)});
+ const WL='52px',WW='(100% - 64px)*.465';
+ ms.forEach(x=>{const ht=(x.e-x.s)*PX-2;s+=`<button data-m="${esc(x.id)}" class="${x.e<=now?'past':''}" aria-label="Remove ${esc(x.t)}, ${tm(x.s)} to ${tm(x.e)}" style="top:${(x.s-P0)*PX}px;height:${ht}px;left:calc(${WL}${x.c===2?` + ${WW}*.5`:''});width:calc(${WW}${x.c?'*.49':''})"><b>${esc(x.t)}</b>${ht>38?`<small>${p.walk.includes(x.id)?'Take it walking':tm(x.s)}</small>`:''}</button>`});
+ if(now)s+=`<div class="now" style="top:${(now-P0)*PX}px"><span>${tm(now).replace(' am','').replace(' pm','')}</span></div>`;
+ box.insertAdjacentHTML('afterbegin',s);
+ const keep=new Set(p.items.map(x=>'b-'+x.id));box.querySelectorAll('.blk').forEach(e=>keep.has(e.id)||e.remove());
+ for(const x of p.items){let e=$('b-'+x.id);const isNew=!e;if(isNew){e=document.createElement('div');e.id='b-'+x.id;box.append(e)}
+  const ht=Math.max(20,(x.e-x.s)*PX-2);e.className='blk'+(x.z?' z':'')+(x.e<=now?' past':'')+(c.ids.has(x.id)&&!same?' moved':'');
+  e.style.cssText=`top:${(x.s-P0)*PX}px;height:${ht}px;left:calc(58px + ${WW});width:calc((100% - 64px)*.535)`;
+  e.innerHTML=`<b>${x.t}</b>`+(ht>36?`<small>${tm(x.s)}, ${x.e-x.s} min</small>`:'')}
+ $('why').innerHTML=p.items.filter(x=>x.e>now).map(x=>`<li><span>${tm(x.s)}</span><div><b>${x.t}, ${x.e-x.s} min</b><p>${x.y}</p></div></li>`).join('');
+ const opt=(a,f,v)=>a.map(x=>`<option value="${x}"${x===v?' selected':''}>${f(x)}</option>`).join('');
+ const q=(k,l,a,f)=>`<label>${l}<select id="s-${k}" data-s="${k}">${opt(a,f,S.set[k])}</select></label>`;
+ $('set').innerHTML=q('bed','Bedtime',[H(21,45),H(22,15),H(22,45),H(23,15)],tm)+q('len','Workout length',[30,45,60],x=>x+' min')+q('pref','Usual workout time',[H(7),H(12),H(17,45),H(18,30)],tm)+q('caf','No coffee before bed for',[6,8,9,10],x=>x+' hours')}
+function draw(){const r=S.view==='report';$('report').hidden=!r;$('plan').hidden=r;$('v-report').setAttribute('aria-pressed',r);$('v-plan').setAttribute('aria-pressed',!r);r?report():planView();save()}
+const go=(v,d)=>{S.view=v;if(d)S.day=d;draw();scrollTo(0,0);if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch(e){}};
+
+$('v-report').onclick=()=>go('report');$('v-plan').onclick=()=>go('plan');$('open').onclick=()=>go('plan','Thu');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.metric=b.dataset.k;draw();$('tabs').querySelector('[aria-pressed=true]').focus()}};
+$('less').onclick=()=>{S.th--;draw()};$('more').onclick=()=>{S.th++;draw()};
+$('week').onclick=e=>{const b=e.target.closest('button');if(b){S.day=b.dataset.d;draw();$('week').querySelector('[aria-pressed=true]').focus()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.e;act(()=>S.on=S.on.includes(i)?S.on.filter(x=>x!==i):[...S.on,i]);$('chips').querySelector(`[data-e=${i}]`).focus()};
+$('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.m;act(()=>{if(i.startsWith('ev-'))S.on=S.on.filter(x=>'ev-'+x!==i);else if(i.startsWith('x'))S.extra[S.day]=S.extra[S.day].filter(x=>x.id!==i);else S.rm.push(i)})};
+$('add').onsubmit=e=>{e.preventDefault();const [h,n]=$('a-s').value.split(':').map(Number),s=h*60+n,l=+$('a-l').value,now=DAYS.find(x=>x.k===S.day).now||H(6,30);
+ const bad=!(s>=now)?`Pick a start after ${tm(now)}.`:s+l>H(23)?'Pick a meeting that ends by 11 pm.':'';$('err').textContent=bad;$('err').hidden=!bad;if(bad)return;
+ act(()=>(S.extra[S.day]??=[]).push({id:'x'+Date.now(),s,e:s+l,t:$('a-t').value.trim()||'New meeting'}));$('a-t').value=''};
+$('set').onchange=e=>{const k=e.target.dataset.s;act(()=>S.set[k]=+e.target.value);$('s-'+k).focus()};
+$('undo').onclick=()=>{if(past.length){const v=S.day;S=JSON.parse(past.pop());S.day=v;S.view='plan';draw()}};
+$('reset').onclick=()=>act(()=>{const d=S.day;S=fresh();S.view='plan';S.day=d});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v==='plan'||v==='report')go(v)});
+const ro=new ResizeObserver(()=>S.view==='report'&&chart());ro.observe($('chart'));
+const start=d=>{let o=d&&d.set?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.set)S={...fresh(),...o};const v=location.hash.slice(1);if(v==='plan'||v==='report')S.view=v;else if(!(d&&d.set))S.view='report';draw()};
+start(window.claude?.hot?.data);window.claude?.hot?.ready?.(d=>d&&d.set&&start(d));
+}
+</script>
+</body>
+</html>
