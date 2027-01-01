@@ -1,0 +1,14 @@
+// node engine.test.js
+const E = require('./engine.js'), W = require('./week.js'), H = E.H, f = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+const set = { bed: H(23), len: 45, pref: H(18, 15), food: 5, run: 120 }; let fail = 0; const ok = (c, m) => { if (!c) { fail++; if (fail < 15) console.log('FAIL', m); } };
+let prev = 0;
+W.days.forEach((d, i) => { const c = { set, now: d.now || 0, prev }, later = W.days.slice(i + 1), t = Date.now(), a = E.solve(d.ms, c, { later }), ms = Date.now() - t, b0 = E.body(d.ms, c), b1 = E.body(E.apply(d.ms, a), c), s = x => `hunger ${f(x.stats.hunger)} run ${f(x.stats.run)} clash ${x.stats.clashes.length} sleep ${f(x.stats.sleep)} lunch ${x.stats.lunch}`;
+  console.log(`\n${d.k} ${ms}ms\n before ${s(b0)}\n after  ${s(b1)}\n`, Object.entries(a).map(([id, x]) => `${d.ms.find(m => m.id === id).t}: ${x.k} ${x.m || (x.d || '') + f(x.s || 0)} [${E.reason(d.ms, a, id, c).k}]`).join('\n  '), '\n ', b1.items.map(x => `${x.id} ${f(x.s)}-${f(x.e)}`).join(', ')); prev = b1.stats.last; });
+const t0 = Date.now(), N = 400, sum = { lunch0: 0, lunch1: 0, clash0: 0, clash1: 0, acts: 0 }; let worst = 0;
+for (let i = 1; i <= N; i++) { const now = i % 3 ? 0 : H(8, 10 + 60 * (i % 5)), ms = W.scramble('T', i, i % 3 ? 0 : H(8)), c = { set, now, prev: i % 4 ? 0 : H(23), bad: i % 7 === 0 }, locked = ms.filter((_, j) => (i + j) % 6 === 0).map(m => m.id), t = Date.now();
+  const a = E.solve(ms, c, { locked, later: W.days.slice(3) }), x = E.apply(ms, a), b0 = E.body(ms, c), b = E.body(x, c); worst = Math.max(worst, Date.now() - t);
+  ok(b.cost <= b0.cost, i + ' got worse'); for (const id in a) { const m = ms.find(q => q.id === id); ok(!locked.includes(id), i + ' touched a kept meeting'); ok(m.flex !== 'fixed', i + ' touched fixed'); ok(m.s > now, i + ' changed a started meeting'); ok(a[id].k !== 'skip' || m.flex === 'optional', i + ' skipped required'); ok(!['move', 'day'].includes(a[id].k) || m.flex === 'move', i + ' moved wrong type'); }
+  for (const m of x) ok(m.e - m.s >= 15, i + ' too short');
+  const live = b.items.filter(q => q.id !== 'breakfast' || now < H(7, 35)); for (const q of live) { ok(q.s >= now || q.id === 'breakfast', i + ' planned in the past ' + q.id); for (const m of x) { const [p, r] = E.out(m); ok(q.e <= p || q.s >= r, `${i} ${q.id} overlaps ${m.t}`); } for (const z of live) ok(z === q || q.e <= z.s || z.e <= q.s, i + ' items overlap ' + q.id + z.id); }
+  sum.lunch0 += b0.stats.lunch; sum.lunch1 += b.stats.lunch; sum.clash0 += b0.stats.clashes.length; sum.clash1 += b.stats.clashes.length; sum.acts += Object.keys(a).length; }
+console.log(`\n${N} messy days in ${Date.now() - t0}ms, slowest ${worst}ms; lunch ${sum.lunch0}→${sum.lunch1}, clashes ${sum.clash0}→${sum.clash1}, ${(sum.acts / N).toFixed(1)} changes a day; ${fail} failures`); process.exit(fail ? 1 : 0);

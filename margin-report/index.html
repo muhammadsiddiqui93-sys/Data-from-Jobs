@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Meetings and sleep report</title>
-<meta name="claude:search" content="Private report tool that compares a person's meeting load with their sleep, steps and bedtime. The person loads an Apple Health export and a calendar file, or types the numbers in, and the page works out the comparison on their own device. Orange, black and white, with a dot chart and an example report. Also: calendar versus sleep analyser, health export reader, Margin test tool.">
+<meta name="claude:search" content="Private report tool that compares a person's meeting load with their sleep, steps and bedtime. The person loads an Apple Health export and a calendar file, or types the numbers in, and the page works out the comparison on their own device. Soft sage green, with a dot chart and an example report. Also: calendar versus sleep analyser, health export reader, Margin test tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* Schibsted Grotesk, SIL Open Font License 1.1 */
 @font-face{font-family:"Schibsted Grotesk";src:url(schibsted-grotesk.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{color-scheme:light dark;--hot:#ff5f38;--on:#1b1210;--bg:light-dark(#fff,#171110);--ink:light-dark(#1b1210,#fbefea);--mute:light-dark(#6b5d58,#b9a69f);--line:light-dark(#e3d5cf,#463631);--soft:light-dark(#fff0ea,#2a1c18)}
+:root{color-scheme:light dark;--hot:#bcd6c8;--on:#14302a;--bg:light-dark(#fbfaf6,#0f1c19);--ink:light-dark(#14302a,#e6f0eb);--mute:light-dark(#50685f,#a3bab1);--line:light-dark(#cfddd5,#35504a);--soft:light-dark(#eaf2ed,#1a2d28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -123,11 +123,11 @@ function draw(){
  $('copy').disabled=!live;chart()}
 function chart(){const v=$('chart'),W=v.clientWidth,Ht=v.clientHeight;if(!W||!res)return;v.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
  const R=res.rows.filter(r=>r.sleep!=null);if(!R.length){v.innerHTML='';return}
- const T=res.t,mx=Math.max(T+1,...R.map(r=>r.n)),mn=Math.min(1,...R.map(r=>r.n)),c='#1b1210',L=62,B=Ht-42,cw=(W-L)/(mx-mn+1),x=n=>L+(n-mn+.5)*cw;
+ const T=res.t,mx=Math.max(T+1,...R.map(r=>r.n)),mn=Math.min(1,...R.map(r=>r.n)),c='#14302a',L=62,B=Ht-42,cw=(W-L)/(mx-mn+1),x=n=>L+(n-mn+.5)*cw;
  const lo=Math.floor(Math.min(...R.map(r=>r.sleep))/60)*60,hi=Math.ceil(Math.max(...R.map(r=>r.sleep))/60)*60,y=q=>B-8-(q-lo)/(hi-lo||60)*(B-22);
- const hx=L+(T-mn)*cw;let s=`<rect x="${hx}" y="0" width="${W-hx}" height="${B}" fill="#ff8a69"/>`;
+ const hx=L+(T-mn)*cw;let s=`<rect x="${hx}" y="0" width="${W-hx}" height="${B}" fill="#9cc2b0"/>`;
  for(let t=lo;t<=hi;t+=60)s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${c}" stroke-opacity=".22"/><text x="0" y="${y(t)+4}">${t/60} hours</text>`;
- R.forEach((r,i)=>s+=`<circle cx="${x(r.n)+((i*37%21)/20-.5)*cw*.6}" cy="${y(r.sleep)}" r="${W<500||R.length>110?4:5.5}" fill="${r.n>=T?c:'#fff'}"><title>${r.n} meetings, ${hm(r.sleep)}</title></circle>`);
+ R.forEach((r,i)=>s+=`<circle cx="${x(r.n)+((i*37%21)/20-.5)*cw*.6}" cy="${y(r.sleep)}" r="${W<500||R.length>110?4:5.5}" fill="${r.n>=T?c:'#fff'}" stroke="${c}" stroke-width="1.2"><title>${r.n} meetings, ${hm(r.sleep)}</title></circle>`);
  const a=res.sleep;if(a.mh)for(const [p,q,m] of [[L,hx,a.ml],[hx,W,a.mh]])s+=`<line x1="${p}" x2="${q}" y1="${y(m)}" y2="${y(m)}" stroke="${c}" stroke-width="4"/>`;
  const ev=Math.ceil((mx-mn+1)/(W/46));for(let n=mn;n<=mx;n+=ev)s+=`<text x="${x(n)}" y="${B+17}" text-anchor="middle">${n}</text>`;
  v.innerHTML=s+`<text x="${L}" y="${B+36}">Meetings that day. Thick lines are averages.</text>`}
